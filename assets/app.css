@@ -14,6 +14,10 @@
   --radius:       12px;
   --tr:           0.18s ease;
   --nav-h:        66px;
+  /* The shell, the bottom nav and the modal sheet all have to agree on
+     this width. It was written out three times; widening one and not the
+     others would leave the nav misaligned under the app. */
+  --app-max:      480px;
   --safe-top:     env(safe-area-inset-top, 0px);
   --safe-bot:     env(safe-area-inset-bottom, 0px);
 }
@@ -34,7 +38,7 @@ html, body {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  max-width: 480px;
+  max-width: var(--app-max);
   margin: 0 auto;
 }
 
@@ -478,7 +482,7 @@ html, body {
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 480px;
+  max-width: var(--app-max);
   background: var(--bg-card);
   border-top: 1px solid var(--border);
   display: flex;
@@ -541,7 +545,7 @@ html, body {
   border-radius: 20px 20px 0 0;
   padding: 20px 28px calc(28px + var(--safe-bot));
   width: 100%;
-  max-width: 480px;
+  max-width: var(--app-max);
   text-align: center;
   transform: translateY(100%);
   transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
@@ -689,7 +693,15 @@ html, body {
   gap: 0.75rem;
 }
 
-.convo-name { font-size: 0.9375rem; font-weight: 500; }
+/* Truncate rather than push the timestamp off the row on a narrow phone. */
+.convo-name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .convo-time {
   flex: 0 0 auto;
@@ -891,4 +903,77 @@ html, body {
   .onb-row { flex-direction: column; }
   .onb-actions { flex-direction: row; width: 100%; }
   .onb-status { flex: 1; }
+}
+
+
+/* ============================================================
+   WIDER SCREENS
+
+   The shell is a phone first: one column with the nav along the bottom.
+   These two steps widen it rather than redesign it, so the layout that
+   gets the most use stays the one that gets the most care.
+   ============================================================ */
+
+/* Tablets and small laptops: the same shell, less cramped. */
+@media (min-width: 600px) {
+  :root { --app-max: 600px; }
+}
+
+/* Desktop: the bottom nav becomes a sidebar. A nav pinned to the bottom
+   of a 1400px window is a long way from where the pointer already is,
+   and it leaves the width that is actually available unused. */
+@media (min-width: 900px) {
+  :root { --app-max: 1100px; }
+
+  #app {
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "nav header"
+      "nav content";
+    border-inline: 1px solid var(--border);
+  }
+
+  .app-header { grid-area: header; }
+  .content    { grid-area: content; }
+
+  .bottom-nav {
+    grid-area: nav;
+    position: static;
+    transform: none;
+    width: auto;
+    max-width: none;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 0.75rem;
+    border-top: none;
+    border-right: 1px solid var(--border);
+  }
+
+  /* Icon beside the label rather than above it, and sized like a list row
+     instead of a thumb target. */
+  .nav-btn {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0.6875rem 0.875rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .nav-btn:hover  { color: var(--text); background: rgba(255,255,255,0.04); }
+  .nav-btn.active { background: rgba(255,255,255,0.07); }
+  .nav-btn svg    { width: 19px; height: 19px; }
+
+  /* This padding existed to clear the fixed nav, which is no longer at the
+     bottom of the screen. */
+  .tab-pane { padding: 28px 32px 40px; }
+
+  /* More vertical room, so show more of the conversation. */
+  .chat-thread { max-height: 60vh; }
 }
