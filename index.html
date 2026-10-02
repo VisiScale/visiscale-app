@@ -98,6 +98,33 @@
         </li>
       </ul>
 
+      <h2 class="dash-heading">
+        From your website
+        <button type="button" class="info" aria-label="About these figures"
+                aria-expanded="false" onclick="toggleInfo(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg>
+        </button>
+        <span class="info-bubble" role="note">
+          Counted when someone taps your phone number or email on the website.
+          Ad blockers stop some of these from being recorded, so treat it as a
+          reliable trend rather than an exact count. Your real call volume is
+          the same or higher, never lower.
+        </span>
+      </h2>
+
+      <ul class="stat-grid">
+        <li class="stat">
+          <span class="stat-label">Phone taps</span>
+          <span class="stat-value" id="dash-calls">&mdash;</span>
+          <span class="stat-delta">Last 30 days</span>
+        </li>
+        <li class="stat">
+          <span class="stat-label">Form enquiries</span>
+          <span class="stat-value" id="dash-forms">&mdash;</span>
+          <span class="stat-delta">Last 30 days</span>
+        </li>
+      </ul>
+
       <h2 class="dash-heading">Calls and profile views</h2>
       <div class="chart" id="dash-chart" role="img"
            aria-label="Bar chart of profile views over the last twelve weeks, trending upward"></div>
@@ -539,6 +566,18 @@ window.addEventListener('sb-ready', async () => {
 });
 
 // Called by showApp once a session and profile are confirmed.
+// Hover shows the note on a pointer; this covers touch and keyboard, where
+// there is no hover to rely on.
+function toggleInfo(btn) {
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', String(!open));
+}
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('.info')) return;
+  document.querySelectorAll('.info[aria-expanded="true"]')
+    .forEach(b => b.setAttribute('aria-expanded', 'false'));
+});
+
 // ============================================================
 // DASHBOARD
 // ============================================================
@@ -559,6 +598,17 @@ function renderDashChart() {
 
 // The one real number on this screen. Reads the same checklist the agency
 // works through, so it moves on its own as listings go live.
+// Real numbers, from the tracking script on the client's own website.
+async function loadDashEvents() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data, error } = await sb
+    .from('events').select('type').gte('created_at', since);
+  if (error || !data) return;
+  const n = t => data.filter(e => e.type === t).length;
+  document.getElementById('dash-calls').textContent = n('call_click');
+  document.getElementById('dash-forms').textContent = n('form_submit');
+}
+
 async function loadDashDirectories() {
   const countEl = document.getElementById('dash-dir-count');
   const fillEl  = document.getElementById('dash-dir-fill');
@@ -601,6 +651,7 @@ async function loadDashDirectories() {
 async function onSignedIn(profile, userId) {
   loadCustomers();
   renderDashChart();
+  loadDashEvents();
   loadDashDirectories();
 }
 </script>
