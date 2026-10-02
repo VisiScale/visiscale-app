@@ -83,8 +83,17 @@ async function showApp() {
   // Which business this user belongs to, and whether they are agency side.
   // Every read and write is scoped to it, and RLS enforces that server-side
   // regardless of what the app sends.
+  // Filter on the user id explicitly. This used to rely on RLS returning a
+  // single row, which stopped being true once 005 let admins read every
+  // profile: .single() returns null for two rows exactly as it does for none,
+  // so an admin login looked like a missing profile.
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+
   const { data: profile } = await sb
-    .from('profiles').select('business_id, full_name, is_admin').single();
+    .from('profiles').select('business_id, full_name, is_admin')
+    .eq('id', session.user.id)
+    .single();
 
   if (!profile) {
     document.getElementById('login-error').textContent =
@@ -111,7 +120,6 @@ async function showApp() {
   document.getElementById('login-screen').hidden = true;
   document.getElementById('app').hidden = false;
 
-  const { data: { session } } = await sb.auth.getSession();
   window.currentUserId = session.user.id;
   if (typeof onSignedIn === 'function') await onSignedIn(profile, session.user.id);
 }

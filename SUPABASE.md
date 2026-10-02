@@ -80,6 +80,16 @@ none of their names. Nothing errored; the dashboard just showed one business.
 When a migration adds a role, grep the earlier migrations for `create policy` and
 decide about each one explicitly. Fixed in `005`.
 
+**And grep the app, not just the migrations.** Widening a policy changes how many
+rows existing queries get back. `showApp()` read the signed-in user's profile with
+no `where` clause, relying on RLS to return exactly one row. `005` let admins read
+every profile, so the same query started returning two, and `.supabase.single()`
+returns null for two rows exactly as it does for none. The admin login reported
+"not linked to a business yet" while the password was fine. **Never let RLS stand
+in for a filter**: scope every query that expects one row with `.eq()`, and treat
+RLS as the thing that stops you reading what you should not, not as the thing that
+decides what you asked for.
+
 **"Enable automatic RLS" is on**, so new tables get RLS switched on automatically.
 That is a safety net, not a substitute for writing policies: a table with RLS on and
 no policies returns zero rows to everyone.
