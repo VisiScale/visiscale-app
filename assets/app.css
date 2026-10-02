@@ -57,7 +57,6 @@ html, body {
   width: auto;
 }
 
-
 /* ── SCROLLABLE CONTENT ── */
 .content {
   flex: 1;
@@ -115,75 +114,6 @@ html, body {
 /* display:flex on .field outranks [hidden]'s display:none, so anything
    hidden by attribute needs saying again, louder. */
 [hidden] { display: none !important; }
-
-/* ---- Messages ---- */
-.chat-thread {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  min-height: 12rem;
-  max-height: 52vh;
-  overflow-y: auto;
-  padding: 0.25rem 0;
-  margin: 1rem 0;
-}
-
-.msg {
-  max-width: 78%;
-  padding: 0.625rem 0.875rem;
-  border-radius: var(--radius);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  word-wrap: break-word;
-}
-
-/* Theirs on the left in the card tone, yours on the right in the accent, so
-   a glance down the thread reads as a conversation rather than a log. */
-.msg-them {
-  align-self: flex-start;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text);
-}
-
-.msg-me {
-  align-self: flex-end;
-  background: var(--accent);
-  color: #000;
-  font-weight: 500;
-}
-
-.msg-meta {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.6875rem;
-  opacity: 0.6;
-}
-
-.chat-composer {
-  display: flex;
-  gap: 0.5rem;
-  align-items: stretch;
-}
-
-.chat-composer input {
-  flex: 1;
-  min-width: 0;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 14px;
-  color: var(--text);
-  font-size: 1rem;
-}
-
-.chat-composer input:focus {
-  border-color: var(--accent);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 218, 34, 0.18);
-}
-
-.chat-composer input::placeholder { color: var(--text-muted); }
 
 .chat-composer .chat-send { flex: 0 0 auto; width: auto; padding: 12px 18px; }
 
@@ -690,17 +620,6 @@ html, body {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-/* Always occupies its space so names stay aligned whether read or not. */
-.convo-dot {
-  flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.convo-unread .convo-dot { background: var(--accent-blue); }
-
 .convo-body { flex: 1; min-width: 0; }
 
 .convo-top {
@@ -922,7 +841,6 @@ html, body {
   .onb-status { flex: 1; }
 }
 
-
 /* ============================================================
    WIDER SCREENS
 
@@ -991,7 +909,4 @@ html, body {
      bottom of the screen. */
   .tab-pane   { padding: 28px 32px 0; }
   .app-footer { padding: 28px 32px 40px; }
-
-  /* More vertical room, so show more of the conversation. */
-  .chat-thread { max-height: 60vh; }
 }
