@@ -61,6 +61,57 @@
   <div class="content">
 
     <!-- CUSTOMERS TAB -->
+    <section id="tab-dashboard" class="tab-pane active" role="tabpanel">
+      <div class="pane-head">
+        <h1>Dashboard</h1>
+        <p id="dash-period">Last 30 days</p>
+      </div>
+
+      <!-- Sample figures until the Google Business Profile and Search Console
+           feeds are connected. Labelled on screen so it cannot be mistaken for
+           real performance when this is shown to a client. -->
+      <p class="dash-note">
+        <strong>Sample data.</strong> These figures are placeholders showing what
+        this will display once your Google Business Profile is connected.
+      </p>
+
+      <ul class="stat-grid">
+        <li class="stat">
+          <span class="stat-label">Profile views</span>
+          <span class="stat-value">1,284</span>
+          <span class="stat-delta stat-up">+18% on last month</span>
+        </li>
+        <li class="stat">
+          <span class="stat-label">Calls</span>
+          <span class="stat-value">47</span>
+          <span class="stat-delta stat-up">+9% on last month</span>
+        </li>
+        <li class="stat">
+          <span class="stat-label">Direction requests</span>
+          <span class="stat-value">112</span>
+          <span class="stat-delta stat-up">+22% on last month</span>
+        </li>
+        <li class="stat">
+          <span class="stat-label">Website clicks</span>
+          <span class="stat-value">263</span>
+          <span class="stat-delta stat-down">&minus;4% on last month</span>
+        </li>
+      </ul>
+
+      <h2 class="dash-heading">Calls and profile views</h2>
+      <div class="chart" id="dash-chart" role="img"
+           aria-label="Bar chart of profile views over the last twelve weeks, trending upward"></div>
+
+      <!-- Real, not sample: this reads the directory checklist the agency
+           actually works through. -->
+      <h2 class="dash-heading">Directory listings</h2>
+      <div class="onb-progress">
+        <div class="onb-bar"><span id="dash-dir-fill"></span></div>
+        <p id="dash-dir-count" class="onb-count">Loading...</p>
+      </div>
+      <div id="dash-dir-recent" class="convo-list"></div>
+    </section>
+
     <section id="tab-customers" class="tab-pane" role="tabpanel">
       <div class="pane-head">
         <h1>Customers</h1>
@@ -95,7 +146,7 @@
     </section>
 
     <!-- POST JOB TAB -->
-    <section id="tab-post" class="tab-pane active" role="tabpanel">
+    <section id="tab-post" class="tab-pane" role="tabpanel">
       <div class="pane-head">
         <h1>Post a Job</h1>
         <p>Fill in the details and upload a photo. A Google Business Profile post goes live automatically.</p>
@@ -238,13 +289,19 @@
 
   <!-- Bottom nav -->
   <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>
+      </svg>
+      Dashboard
+    </button>
     <button class="nav-btn" onclick="switchTab('customers', this)" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
       </svg>
       Customers
     </button>
-    <button class="nav-btn active" onclick="switchTab('post', this)" aria-selected="true">
+    <button class="nav-btn" onclick="switchTab('post', this)" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="2"/>
         <path d="M3 9h18M9 21V9"/>
@@ -482,8 +539,69 @@ window.addEventListener('sb-ready', async () => {
 });
 
 // Called by showApp once a session and profile are confirmed.
+// ============================================================
+// DASHBOARD
+// ============================================================
+
+// Twelve weeks of sample figures. Drawn as divs rather than pulling in a
+// chart library: it is a dozen bars, and a library would be the heaviest
+// thing in the app by an order of magnitude.
+const DASH_WEEKS = [42, 51, 47, 63, 58, 71, 66, 84, 79, 96, 103, 118];
+
+function renderDashChart() {
+  const el = document.getElementById('dash-chart');
+  if (!el) return;
+  const peak = Math.max(...DASH_WEEKS);
+  el.innerHTML = DASH_WEEKS.map((v, i) => `
+    <span class="chart-bar${i === DASH_WEEKS.length - 1 ? ' chart-bar-now' : ''}"
+          style="height: ${Math.round((v / peak) * 100)}%"></span>`).join('');
+}
+
+// The one real number on this screen. Reads the same checklist the agency
+// works through, so it moves on its own as listings go live.
+async function loadDashDirectories() {
+  const countEl = document.getElementById('dash-dir-count');
+  const fillEl  = document.getElementById('dash-dir-fill');
+  const listEl  = document.getElementById('dash-dir-recent');
+  if (!countEl) return;
+
+  const [dirs, mine] = await Promise.all([
+    sb.from('directories').select('id, name').order('sort_order'),
+    sb.from('client_directories').select('directory_id, status, updated_at'),
+  ]);
+
+  if (dirs.error) { countEl.textContent = 'Could not load listings.'; return; }
+
+  const byId  = new Map((dirs.data || []).map(d => [d.id, d.name]));
+  const rows  = mine.data || [];
+  const live  = rows.filter(r => r.status === 'live');
+  const total = (dirs.data || []).length;
+
+  countEl.textContent = `${live.length} of ${total} live`;
+  fillEl.style.width  = total ? `${(live.length / total) * 100}%` : '0%';
+
+  // Most recently completed first, so the newest work is what they see.
+  const recent = [...live]
+    .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+    .slice(0, 5);
+
+  listEl.innerHTML = recent.length ? recent.map(r => `
+    <div class="convo">
+      <span class="convo-body">
+        <span class="convo-top">
+          <span class="convo-name">${esc(byId.get(r.directory_id) || 'Listing')}</span>
+          <span class="convo-time">${esc(new Date(r.updated_at).toLocaleDateString())}</span>
+        </span>
+        <span class="convo-preview">Live</span>
+      </span>
+    </div>`).join('')
+    : '<p class="cust-empty">No listings live yet. We are working through them.</p>';
+}
+
 async function onSignedIn(profile, userId) {
   loadCustomers();
+  renderDashChart();
+  loadDashDirectories();
 }
 </script>
 </body>

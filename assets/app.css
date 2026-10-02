@@ -115,8 +115,6 @@ html, body {
    hidden by attribute needs saying again, louder. */
 [hidden] { display: none !important; }
 
-.chat-composer .chat-send { flex: 0 0 auto; width: auto; padding: 12px 18px; }
-
 .login-card .field:last-of-type { margin-bottom: 0.25rem; }
 
 .field label {
@@ -658,8 +656,6 @@ html, body {
 
 /* Weight carries the unread state as well as the dot, so it still reads
    without relying on colour alone. */
-.convo-unread .convo-name    { font-weight: 700; }
-.convo-unread .convo-preview { color: var(--text); }
 
 /* ── OPEN CONVERSATION ── */
 .thread-head {
@@ -909,4 +905,94 @@ html, body {
      bottom of the screen. */
   .tab-pane   { padding: 28px 32px 0; }
   .app-footer { padding: 28px 32px 40px; }
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+
+/* Says plainly that the figures above are placeholders. Styled to be
+   noticed rather than tucked away, because the whole risk with a mock
+   is someone taking it for real performance. */
+.dash-note {
+  background: rgba(255, 218, 34, 0.08);
+  border: 1px solid rgba(255, 218, 34, 0.3);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.dash-note strong { color: var(--accent); }
+
+.stat-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.625rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.875rem 1rem;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  /* Digits line up between cards rather than drifting by glyph width. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Direction is carried by the word as well as the colour, so it still
+   reads without seeing red and green as different. */
+.stat-delta  { font-size: 0.6875rem; font-weight: 600; }
+.stat-up     { color: var(--accent-green); }
+.stat-down   { color: #ff6b6b; }
+
+.dash-heading {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 1.75rem 0 0.75rem;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 7.5rem;
+  padding: 0.875rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.chart-bar {
+  flex: 1;
+  min-width: 0;
+  border-radius: 3px 3px 0 0;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* The current week is the one being asked about, so it carries the accent. */
+.chart-bar-now { background: var(--accent); }
+
+@media (max-width: 360px) {
+  .stat-grid { grid-template-columns: 1fr; }
 }
