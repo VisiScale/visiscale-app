@@ -57,33 +57,33 @@ html, body {
   width: auto;
 }
 
-/* margin-left rather than justify-content on the header, so the logo stays
-   where it was and this is the only thing the rule moves. */
-.sign-out {
-  margin-left: auto;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.3125rem 0.75rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color var(--tr), border-color var(--tr);
-}
-
-.sign-out:hover { color: var(--text); border-color: var(--text-muted); }
 
 /* ── SCROLLABLE CONTENT ── */
 .content {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
 }
 
 .tab-pane {
   display: none;
-  padding: 24px 20px calc(var(--nav-h) + var(--safe-bot) + 28px);
+  padding: 24px 20px 0;
+}
+
+/* margin-top: auto so on a short tab this still sits at the bottom rather
+   than floating directly under the content. Carries the clearance for the
+   fixed nav that .tab-pane used to. */
+.app-footer {
+  margin-top: auto;
+  padding: 28px 20px calc(var(--nav-h) + var(--safe-bot) + 28px);
+}
+
+.app-footer .btn-ghost {
+  max-width: 16rem;
+  margin-inline: auto;
+  display: block;
 }
 
 .tab-pane.active { display: block; }
@@ -989,7 +989,8 @@ html, body {
 
   /* This padding existed to clear the fixed nav, which is no longer at the
      bottom of the screen. */
-  .tab-pane { padding: 28px 32px 40px; }
+  .tab-pane   { padding: 28px 32px 0; }
+  .app-footer { padding: 28px 32px 40px; }
 
   /* More vertical room, so show more of the conversation. */
   .chat-thread { max-height: 60vh; }

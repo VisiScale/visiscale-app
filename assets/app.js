@@ -161,13 +161,23 @@ async function openThread(businessId) {
   const thread = document.getElementById('chat-thread');
   thread.innerHTML = '<p class="cust-empty">Loading...</p>';
 
-  const { data, error } = await sb
-    .from('messages')
-    .select('id, body, sender_id, created_at')
-    .eq('business_id', businessId)
-    .order('created_at');
+  // A query that never settles used to leave this on "Loading..." with nothing
+  // to go on. Race it so a hang becomes a message on screen, and show what the
+  // error actually said rather than a generic line.
+  const { data, error } = await Promise.race([
+    sb.from('messages')
+      .select('id, body, sender_id, created_at')
+      .eq('business_id', businessId)
+      .order('created_at'),
+    new Promise(resolve => setTimeout(
+      () => resolve({ data: null, error: { message: 'timed out after 10 seconds' } }), 10000)),
+  ]);
 
-  if (error) { thread.innerHTML = '<p class="cust-empty">Could not load messages.</p>'; return; }
+  if (error) {
+    thread.innerHTML =
+      `<p class="cust-empty">Could not load messages: ${esc(error.message || 'unknown error')}</p>`;
+    return;
+  }
   thread.innerHTML = '';
   if (!data.length) {
     thread.innerHTML = '<p class="cust-empty">No messages yet. Say hello.</p>';

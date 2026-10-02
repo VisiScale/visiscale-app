@@ -55,7 +55,6 @@
   <!-- Header -->
   <header class="app-header">
     <img src="/images/VisiScale-Logo-White.svg" alt="VisiScale">
-    <button class="sign-out" onclick="signOut()">Sign out</button>
   </header>
 
   <!-- Scrollable content area -->
@@ -246,6 +245,14 @@
         <button class="btn-primary chat-send" type="submit" id="chat-send">Send</button>
       </form>
     </section>
+
+
+    <!-- End of the content rather than the header: signing out is the last
+         thing anyone does, and it should not sit beside the logo competing
+         with the nav. -->
+    <div class="app-footer">
+      <button class="btn-ghost" onclick="signOut()">Sign out</button>
+    </div>
 
   </div>
 
