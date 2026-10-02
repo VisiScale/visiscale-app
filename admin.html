@@ -16,6 +16,16 @@
   <link rel="apple-touch-icon" href="/images/app-icon.svg">
 
 
+  <!-- The module graph is only discoverable one level at a time: the browser
+       cannot know it needs the shims until it has parsed supabase.js. These
+       start every fetch at once instead, turning a chain into one round trip. -->
+  <link rel="modulepreload" href="/assets/app.js">
+  <link rel="modulepreload" href="/assets/supabase.js">
+  <link rel="modulepreload" href="/assets/node-async_hooks.js">
+  <link rel="modulepreload" href="/assets/node-buffer.js">
+  <link rel="modulepreload" href="/assets/node-events.js">
+  <link rel="modulepreload" href="/assets/node-process.js">
+  <link rel="modulepreload" href="/assets/node-tty.js">
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 

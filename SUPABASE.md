@@ -137,6 +137,28 @@ any time, so it is also where to test anything destructive.
 
 ---
 
+## Rule 6: the client library is vendored, not loaded from a CDN
+
+`assets/supabase.js` is supabase-js **2.117.2**, vendored, plus five `node-*.js`
+shims it depends on. `assets/app.js` imports it by relative path.
+
+It used to come from `https://esm.sh/@supabase/supabase-js@2`, which serves the
+library as a tree: a 531-byte entry importing six modules, those importing seven
+more, five levels deep. A browser cannot start one request until it has parsed the
+one before, and **nothing in the app renders until the whole chain resolves**, so
+the chat sat empty for seconds on a cold load. The database was never the problem:
+a REST round trip measures about 120ms.
+
+Both pages carry `<link rel="modulepreload">` for every module, which is what turns
+the remaining chain into one parallel round trip. **Add a preload line whenever a
+module is added**, or it goes back to being discovered one level at a time.
+
+**To upgrade:** re-download `supabase-js.bundle.mjs` for the new version from esm.sh,
+rewrite its `/node/*.mjs` imports to `./node-*.js`, and re-check the shim list. Pin
+the version rather than tracking `@2`, so the app cannot change under you.
+
+---
+
 ## Architecture
 
 **One Supabase project holds every client.** Every row carries `business_id`, and RLS

@@ -3,7 +3,13 @@
 // Each page sets window.IS_ADMIN_APP before loading this, and defines its own
 // onSignedIn(profile, userId) for whatever it needs to load.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// Vendored rather than loaded from esm.sh. The CDN serves the library as a
+// tree of small modules: a 531-byte entry that imports six more, which import
+// seven more, five levels deep before createClient exists. The browser cannot
+// start one request until the previous one has been parsed, and nothing in the
+// app renders until the whole chain resolves. One local file is one request.
+// Pinned at 2.117.2; re-vendor deliberately rather than drifting with @2.
+import { createClient } from './supabase.js';
 
 // Which database this talks to is decided by where the page is running, not by
 // a setting anyone can forget to flip. Opened from localhost or straight off
